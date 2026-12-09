@@ -1,0 +1,31 @@
+# Pliki z opisem zadania (lokalne materiały uczelniane)
+temat.txt
+harmonogram.pdf
+wymagania_i_kryteria_oceniania.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Środowisko i sekrety
+.env
+.env.*
+
+# Bazy danych SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE i system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
