@@ -14,9 +14,15 @@ Projekt zaliczeniowy z przedmiotu **Programowanie aplikacji webowych w Pythonie*
 - **Daniel**
 - **Maciek**
 
-> Szczegółowy podział obowiązków między członkami zespołu zostanie ustalony i dopisany na kolejnym etapie prac.
+> Szczegółowy podział obowiązków między członkami zespołu:
 
----
+## Zespół projektowy i podział obowiązków
+
+- **Paweł** — Backend, konfiguracja bazy danych i modele ORM
+- **Filip** — Integracja z zewnętrznym API pogodowym (Open-Meteo) i logika biznesowa
+- **Daniel** — Frontend (widoki HTML/Bootstrap, komunikacja `fetch()`, wykresy Chart.js)
+- **Maciek** — Moduł Data Science (analiza trendów, prognozowanie, klasyfikacja aktywności)
+- **Wspólnie** — Testy API, dokumentacja projektu i prezentacja końcowa
 
 ## Plan i status realizacji (Harmonogram)
 
