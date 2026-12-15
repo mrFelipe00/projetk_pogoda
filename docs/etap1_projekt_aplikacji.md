@@ -70,12 +70,13 @@ Element Data Science będzie udostępniony jako usługi backendowe (`/api/analyt
 
 **Skład zespołu:** Paweł, Filip, Daniel, Maciek.
 
-> **Uwaga:** Szczegółowy podział obowiązków między członkami zespołu zostanie ustalony na kolejnym etapie prac. Na obecnym etapie dokumentacja ma charakter ogólny i definiuje główne obszary prac projektowych:
-> - Backend, konfiguracja bazy danych i modele ORM,
-> - Integracja z zewnętrznym API pogodowym (Open-Meteo) i logika biznesowa,
-> - Frontend (widoki HTML/Bootstrap, komunikacja `fetch()`, wykresy Chart.js),
-> - Moduł Data Science (analiza trendów, prognozowanie, klasyfikacja aktywności),
-> - Testy API, dokumentacja projektu i prezentacja końcowa.
+Podział głównych obszarów odpowiedzialności w zespole:
+
+- **Paweł** — Backend, konfiguracja bazy danych i modele ORM
+- **Filip** — Integracja z zewnętrznym API pogodowym (Open-Meteo) i logika biznesowa
+- **Daniel** — Frontend (widoki HTML/Bootstrap, komunikacja `fetch()`, wykresy Chart.js)
+- **Maciek** — Moduł Data Science (analiza trendów, prognozowanie, klasyfikacja aktywności)
+- **Wspólnie** — Testy API, dokumentacja projektu i prezentacja końcowa
 
 ---
 
