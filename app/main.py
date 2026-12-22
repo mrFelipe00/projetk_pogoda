@@ -1,9 +1,10 @@
-"""Punkt wejścia aplikacji FastAPI WeatherWise (szkielet — Etap 1)."""
+"""Punkt wejścia aplikacji FastAPI WeatherWise."""
 
 from fastapi import FastAPI
 
 from app.config import APP_DESCRIPTION, APP_NAME, APP_STAGE, APP_VERSION
 from app.routers.health import router as health_router
+from app.routers.weather import router as weather_router
 
 app = FastAPI(
     title=f"{APP_NAME} API",
@@ -12,6 +13,7 @@ app = FastAPI(
 )
 
 app.include_router(health_router)
+app.include_router(weather_router)
 
 
 @app.get("/", tags=["System"])
