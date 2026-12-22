@@ -1,8 +1,13 @@
-"""Pakiet modeli ORM SQLAlchemy (Etap 2+).
+"""Pakiet modeli ORM SQLAlchemy aplikacji WeatherWise."""
 
-Planowane modele zgodnie z projektem bazy danych z Etapu 1:
-- Location (`locations`)
-- WeatherRecord (`weather_records`)
-- Activity (`activities`)
-- WeatherReport (`weather_reports`)
-"""
+from app.models.activity import Activity
+from app.models.location import Location
+from app.models.weather_record import WeatherRecord
+from app.models.weather_report import WeatherReport
+
+__all__ = [
+    "Activity",
+    "Location",
+    "WeatherRecord",
+    "WeatherReport",
+]
