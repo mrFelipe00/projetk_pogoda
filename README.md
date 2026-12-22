@@ -31,7 +31,7 @@ Projekt realizowany jest etapowo zgodnie z harmonogramem przedmiotu:
 | Etap | Nazwa etapu | Zakres główny | Oczekiwany rezultat | Status |
 | --- | --- | --- | --- | --- |
 | **Etap 1** | Analiza wymagań i projekt aplikacji | Wybór tematu i funkcji (pod 5.0), określenie użytkowników, wybór stacku, projekt bazy danych i endpointów API, inicjalizacja repozytorium i szkieletu | Opis projektu, wstępny schemat bazy danych, lista endpointów i szkielet aplikacji | ✅ Zrealizowany |
-| **Etap 2** | Implementacja backendu i bazy danych | Konfiguracja środowiska, SQLAlchemy + SQLite, modele ORM, podstawowe endpointy API, walidacja Pydantic, testy w Swagger UI | Działający backend z bazą danych i podstawowymi endpointami | ⏳ Zaplanowany |
+| **Etap 2** | Implementacja backendu i bazy danych | Konfiguracja środowiska, SQLAlchemy + SQLite, modele ORM, podstawowe endpointy API, walidacja Pydantic, testy w Swagger UI | Działający backend z bazą danych i podstawowymi endpointami | ✅ Zrealizowany |
 | **Etap 3** | Implementacja podstawowych funkcjonalności | Pełny CRUD lokalizacji, wyszukiwanie i filtrowanie, integracja Open-Meteo (bieżąca pogoda, prognoza, porównanie), obsługa błędów i kodów HTTP | Backend realizujący wszystkie funkcjonalności podstawowe | ⏳ Zaplanowany |
 | **Etap 4** | Implementacja frontendu i integracja | Struktura stron HTML/CSS/Bootstrap 5, formularze, tabele, widoki szczegółowe, komunikacja z API przez `fetch()`, komunikaty błędów | Działająca aplikacja webowa w przeglądarce dla funkcji podstawowych | ⏳ Zaplanowany |
 | **Etap 5** | Rozszerzenie funkcjonalności i elementy Data Science | Historia pogody, dashboard i wykresy (Chart.js), własne aktywności i rekomendacje, raporty pogodowe oraz moduł Data Science (`/api/analytics/...`) | Pełna aplikacja z funkcjami rozszerzonymi i działającym elementem Data Science (5.0) | ⏳ Zaplanowany |
@@ -48,6 +48,12 @@ Projekt realizowany jest etapowo zgodnie z harmonogramem przedmiotu:
 - Utworzono dokumentację projektową etapu: [`docs/etap1_projekt_aplikacji.md`](docs/etap1_projekt_aplikacji.md).
 - Przygotowano szkielet aplikacji (`app/`, `frontend/`, `tests/`, `requirements.txt`, `.gitignore`) oraz podpięto zdalne repozytorium GitHub.
 
+## Co zostało wykonane w Etapie 2
+
+- **Integracja z Open-Meteo (Filip):** serwis [`app/services/weather_service.py`](app/services/weather_service.py), schematy [`app/schemas/weather.py`](app/schemas/weather.py) oraz router [`app/routers/weather.py`](app/routers/weather.py) (`/api/weather/search`, `/api/weather/current`, `/api/weather/forecast`).
+- **Baza danych i CRUD (Paweł):** konfiguracja SQLite + SQLAlchemy 2.x w [`app/database.py`](app/database.py) (z `PRAGMA foreign_keys=ON`, `get_db()` oraz `init_db()` przy starcie), 4 modele ORM (`Location`, `WeatherRecord`, `Activity`, `WeatherReport`), schematy walidacji Pydantic oraz routery CRUD dla `/api/locations`, `/api/weather-records`, `/api/activities` i `/api/reports` podpięte w [`app/main.py`](app/main.py).
+- **Dokumentacja API na CEZ:** kompletny wykaz endpointów (13 ścieżek / 25 operacji HTTP) wraz z przykładami zapytań, odpowiedzi JSON i kodów błędów w [`docs/etap2_dokumentacja_api.md`](docs/etap2_dokumentacja_api.md).
+
 ---
 
 ## Stos technologiczny
@@ -61,25 +67,26 @@ Projekt realizowany jest etapowo zgodnie z harmonogramem przedmiotu:
 
 ---
 
-## Struktura projektu (stan po Etapie 1)
+## Struktura projektu (stan po Etapie 2)
 
 ```text
 AWP_projekt/
 ├── app/
 │   ├── __init__.py
-│   ├── main.py              # Punkt wejścia FastAPI i podstawowy endpoint "/"
-│   ├── config.py            # Stałe konfiguracyjne i adresy Open-Meteo
-│   ├── database.py          # Szkielet modułu bazy danych (implementacja w Etapie 2)
-│   ├── models/              # Modele ORM SQLAlchemy (Etap 2+)
-│   ├── schemas/             # Schematy Pydantic (Etap 2+)
-│   ├── routers/             # Routery API (Etap 1: health.py)
-│   ├── services/            # Integracja z Open-Meteo i logika biznesowa (Etap 2+)
-│   └── analytics/           # Moduł Data Science (Etap 5)
+│   ├── main.py                  # Punkt wejścia FastAPI, lifespan (init_db) i rejestracja routerów
+│   ├── config.py                # Stałe konfiguracyjne i adresy Open-Meteo
+│   ├── database.py              # Silnik SQLAlchemy (SQLite), sesja get_db() i init_db()
+│   ├── models/                  # Modele ORM: location, weather_record, activity, weather_report
+│   ├── schemas/                 # Schematy Pydantic: weather, location, weather_record, activity, weather_report
+│   ├── routers/                 # Routery API: health, weather, locations, weather_records, activities, reports
+│   ├── services/                # Integracja z Open-Meteo (weather_service.py)
+│   └── analytics/               # Moduł Data Science (Etap 5)
 ├── frontend/
-│   └── index.html           # Szkielet widoku webowego (rozbudowa w Etapie 4–5)
+│   └── index.html               # Szkielet widoku webowego (rozbudowa w Etapie 4–5)
 ├── docs/
-│   └── etap1_projekt_aplikacji.md
-├── tests/                   # Testy automatyczne (Etap 2+)
+│   ├── etap1_projekt_aplikacji.md
+│   └── etap2_dokumentacja_api.md
+├── tests/                       # Testy automatyczne (Etap 2+)
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -110,7 +117,7 @@ Aby ułatwić współpracę zespołową oraz śledzenie postępów przez prowadz
 
 ---
 
-## Uruchomienie szkieletu (Etap 1)
+## Uruchomienie aplikacji (stan po Etapie 2)
 
 W PowerShell w katalogu głównym projektu:
 
@@ -123,5 +130,6 @@ uvicorn app.main:app --reload
 
 Po uruchomieniu serwera dostępne będą:
 - Główny adres API: `http://127.0.0.1:8000/`
-- Status API (Etap 1): `http://127.0.0.1:8000/api/health`
+- Status API: `http://127.0.0.1:8000/api/health`
 - Dokumentacja Swagger UI: `http://127.0.0.1:8000/docs`
+- Dokumentacja ReDoc: `http://127.0.0.1:8000/redoc`
