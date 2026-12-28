@@ -3,6 +3,7 @@ import asyncio
 from fastapi import HTTPException
 from app.schemas.weather import CurrentWeatherResponse, LocationSearchResult,DailyForecastItem, ForecastResponse,LocationWeatherComparisonItem,WeatherComparisonResponse
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 from app.models.location import Location
 from app.models.weather_record import WeatherRecord
 
@@ -143,16 +144,18 @@ async def compare_locations_weather(
             detail="Podaj co najmniej 2 różne lokalizacje do porównania.",
         )
 
-    locations: list[Location] = []
-    for loc_id in unique_ids:
-        location = db.get(Location, loc_id)  
-        if not location:
-            raise HTTPException(
-                status_code=404, 
-                detail=f"Nie znaleziono lokalizacji o id={loc_id}.",
-            )
-        locations.append(location)
+    stmt = select(Location).where(Location.id.in_(unique_ids))
+    locations_by_id = {loc.id: loc for loc in db.scalars(stmt).all()}
 
+    missing_ids = [loc_id for loc_id in unique_ids if loc_id not in locations_by_id]
+    if missing_ids:
+        missing_str = ", ".join(str(loc_id) for loc_id in missing_ids)
+        raise HTTPException(
+            status_code=404,
+            detail=f"Nie znaleziono lokalizacji o id: {missing_str}.",
+        )
+
+    locations = [locations_by_id[loc_id] for loc_id in unique_ids]
     weathers = await asyncio.gather(
         *(
             get_current_weather(lat=loc.latitude, lon=loc.longitude)
