@@ -36,3 +36,17 @@ class ForecastResponse(BaseModel):
     latitude: float
     longitude: float
     days: list[DailyForecastItem]
+
+class LocationWeatherComparisonItem(BaseModel):
+    location_id: int
+    name: str
+    country: str
+    weather: CurrentWeatherResponse
+
+
+class WeatherComparisonResponse(BaseModel):
+    locations: list[LocationWeatherComparisonItem]
+    warmest_location: str
+    coldest_location: str
+    windiest_location: str
+    temperature_diff_c: float

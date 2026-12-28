@@ -1,7 +1,10 @@
 import httpx
+import asyncio
 from fastapi import HTTPException
-from app.schemas.weather import LocationSearchResult
-from app.schemas.weather import CurrentWeatherResponse, LocationSearchResult,DailyForecastItem, ForecastResponse
+from app.schemas.weather import CurrentWeatherResponse, LocationSearchResult,DailyForecastItem, ForecastResponse,LocationWeatherComparisonItem,WeatherComparisonResponse
+from sqlalchemy.orm import Session
+from app.models.location import Location
+from app.models.weather_record import WeatherRecord
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
@@ -99,4 +102,83 @@ async def get_weather_forecast(lat: float, lon: float, days: int = 7) -> Forecas
         latitude=lat,
         longitude=lon,
         days=forecast_items
+    )
+
+async def sync_current_weather(location_id: int, db: Session) -> WeatherRecord:
+    location = db.get(Location, location_id) 
+    if not location:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"Nie znaleziono lokalizacji o id={location_id}.",
+        )
+
+    weather = await get_current_weather(  
+        lat=location.latitude,
+        lon=location.longitude,
+    )
+
+    record = WeatherRecord(
+        location_id=location.id, 
+        recorded_at=weather.recorded_at,
+        record_type=weather.record_type,
+        temperature_c=weather.temperature_c,
+        precipitation_mm=weather.precipitation_mm,
+        wind_speed_kmh=weather.wind_speed_kmh,
+        cloud_cover_pct=weather.cloud_cover_pct,
+        weather_code=weather.weather_code,
+    )
+    db.add(record)
+    db.commit()  
+    db.refresh(record)
+    return record
+
+async def compare_locations_weather(
+    location_ids: list[int],
+    db: Session,
+) -> WeatherComparisonResponse:
+    unique_ids = list(dict.fromkeys(location_ids))
+    if len(unique_ids) <2: 
+        raise HTTPException(
+            status_code=422,
+            detail="Podaj co najmniej 2 różne lokalizacje do porównania.",
+        )
+
+    locations: list[Location] = []
+    for loc_id in unique_ids:
+        location = db.get(Location, loc_id)  
+        if not location:
+            raise HTTPException(
+                status_code=404, 
+                detail=f"Nie znaleziono lokalizacji o id={loc_id}.",
+            )
+        locations.append(location)
+
+    weathers = await asyncio.gather(
+        *(
+            get_current_weather(lat=loc.latitude, lon=loc.longitude)
+            for loc in locations
+        )
+    )
+
+    items = [
+        LocationWeatherComparisonItem(
+            location_id=loc.id,
+            name=loc.name,
+            country=loc.country,
+            weather=weather,
+        )
+        for loc, weather in zip(locations, weathers)
+    ]
+
+    warmest = max(items, key=lambda item: item.weather.temperature_c)
+    coldest = min(items, key=lambda item: item.weather.temperature_c)  
+    windiest = max(items, key=lambda item: item.weather.wind_speed_kmh) 
+    diff = round(warmest.weather.temperature_c - coldest.weather.temperature_c, 2)
+
+    return WeatherComparisonResponse(
+        locations=items,
+        warmest_location=warmest.name,
+        coldest_location=coldest.name,
+        windiest_location=windiest.name,
+        temperature_diff_c=diff,
     )
