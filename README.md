@@ -32,7 +32,7 @@ Projekt realizowany jest etapowo zgodnie z harmonogramem przedmiotu:
 | --- | --- | --- | --- | --- |
 | **Etap 1** | Analiza wymagań i projekt aplikacji | Wybór tematu i funkcji (pod 5.0), określenie użytkowników, wybór stacku, projekt bazy danych i endpointów API, inicjalizacja repozytorium i szkieletu | Opis projektu, wstępny schemat bazy danych, lista endpointów i szkielet aplikacji | ✅ Zrealizowany |
 | **Etap 2** | Implementacja backendu i bazy danych | Konfiguracja środowiska, SQLAlchemy + SQLite, modele ORM, podstawowe endpointy API, walidacja Pydantic, testy w Swagger UI | Działający backend z bazą danych i podstawowymi endpointami | ✅ Zrealizowany |
-| **Etap 3** | Implementacja podstawowych funkcjonalności | Pełny CRUD lokalizacji, wyszukiwanie i filtrowanie, integracja Open-Meteo (bieżąca pogoda, prognoza, porównanie), obsługa błędów i kodów HTTP | Backend realizujący wszystkie funkcjonalności podstawowe | 🔄 W trakcie |
+| **Etap 3** | Implementacja podstawowych funkcjonalności | Pełny CRUD lokalizacji, wyszukiwanie i filtrowanie, integracja Open-Meteo (bieżąca pogoda, prognoza, porównanie), obsługa błędów i kodów HTTP | Backend realizujący wszystkie funkcjonalności podstawowe | ✅ Zrealizowany |
 | **Etap 4** | Implementacja frontendu i integracja | Struktura stron HTML/CSS/Bootstrap 5, formularze, tabele, widoki szczegółowe, komunikacja z API przez `fetch()`, komunikaty błędów | Działająca aplikacja webowa w przeglądarce dla funkcji podstawowych | ⏳ Zaplanowany |
 | **Etap 5** | Rozszerzenie funkcjonalności i elementy Data Science | Historia pogody, dashboard i wykresy (Chart.js), własne aktywności i rekomendacje, raporty pogodowe oraz moduł Data Science (`/api/analytics/...`) | Pełna aplikacja z funkcjami rozszerzonymi i działającym elementem Data Science (5.0) | ⏳ Zaplanowany |
 | **Etap 6** | Końcowe szlify i przygotowanie prezentacji | Poprawki błędów, dopracowanie UX/UI, testy całości API, uzupełnienie dokumentacji, porządki w repozytorium i prezentacja | Kompletna aplikacja gotowa do prezentacji i oceny | ⏳ Zaplanowany |
@@ -54,16 +54,16 @@ Projekt realizowany jest etapowo zgodnie z harmonogramem przedmiotu:
 - **Baza danych i CRUD (Paweł):** konfiguracja SQLite + SQLAlchemy 2.x w [`app/database.py`](app/database.py) (z `PRAGMA foreign_keys=ON`, `get_db()` oraz `init_db()` przy starcie), 4 modele ORM (`Location`, `WeatherRecord`, `Activity`, `WeatherReport`), schematy walidacji Pydantic oraz routery CRUD dla `/api/locations`, `/api/weather-records`, `/api/activities` i `/api/reports` podpięte w [`app/main.py`](app/main.py).
 - **Dokumentacja API na CEZ:** kompletny wykaz endpointów (13 ścieżek / 25 operacji HTTP) wraz z przykładami zapytań, odpowiedzi JSON i kodów błędów w [`docs/etap2_dokumentacja_api.md`](docs/etap2_dokumentacja_api.md).
 
-## Co zostało wykonane w Etapie 3 (aktualny postęp)
+## Co zostało wykonane w Etapie 3
 
-- **Moduł pogodowy — logika biznesowa i testy pogodowe (Filip, branch `feat/etap3-weather-logic`):**
+- **Moduł pogodowy — logika biznesowa i testy pogodowe (Filip, PR #5):**
   - `POST /api/weather/locations/{location_id}/sync` — pobieranie aktualnej pogody z Open-Meteo dla zapisanej lokalizacji i zapis rekordu w `weather_records` (`201`, `404`, `502`/`503`).
   - `GET /api/weather/compare?location_ids=...` — równoległe porównanie aktualnej pogody dla 2–10 lokalizacji (`asyncio.gather`, pojedyncze zapytanie SQL `IN` bez problemu N+1) z wyznaczeniem lokalizacji najcieplejszej, najchłodniejszej, najbardziej wietrznej i różnicy temperatur (`200`, `404`, `422`).
-  - Podstawowe testy automatyczne w `tests/test_weather.py` (`pytest`).
-- **Testy CRUD, filtrowania i walidacji (Paweł, branch `feat/etap3-crud-tests`):**
+  - Testy automatyczne endpointów pogodowych w [`tests/test_weather.py`](tests/test_weather.py) (3 testy `pytest`).
+- **Testy CRUD, filtrowania i walidacji (Paweł, PR #6):**
   - Izolowana konfiguracja testowa SQLite w pamięci (`PRAGMA foreign_keys=ON`) w [`tests/conftest.py`](tests/conftest.py).
   - 70 testów automatycznych w [`tests/test_locations.py`](tests/test_locations.py), [`tests/test_weather_records.py`](tests/test_weather_records.py), [`tests/test_activities.py`](tests/test_activities.py) i [`tests/test_reports.py`](tests/test_reports.py) — weryfikacja pełnego CRUD, wyszukiwania/filtrowania, kodów błędów (`404`, `409`, `422`) oraz kaskadowego usuwania.
-- **Dokumentacja postępu Etapu 3:** zbiorczy opis modułu pogodowego i pakietu testów znajduje się w [`docs/etap3_podsumowanie.md`](docs/etap3_podsumowanie.md).
+- **Weryfikacja i dokumentacja końcowa Etapu 3:** pełny pakiet **73 testów** (`pytest -v`) przechodzi na zmergowanym `main`, `APP_STAGE` zaktualizowano w [`app/config.py`](app/config.py), a kompletna dokumentacja Etapu 3 znajduje się w [`docs/etap3_podsumowanie.md`](docs/etap3_podsumowanie.md).
 
 ---
 
@@ -78,7 +78,7 @@ Projekt realizowany jest etapowo zgodnie z harmonogramem przedmiotu:
 
 ---
 
-## Struktura projektu (stan w Etapie 3)
+## Struktura projektu (stan po Etapie 3)
 
 ```text
 AWP_projekt/
@@ -129,7 +129,7 @@ Aby ułatwić współpracę zespołową oraz śledzenie postępów przez prowadz
 
 ---
 
-## Uruchomienie aplikacji i testów (stan w Etapie 3)
+## Uruchomienie aplikacji i testów (stan po Etapie 3)
 
 W PowerShell w katalogu głównym projektu:
 
