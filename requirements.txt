@@ -5,6 +5,9 @@ pydantic>=2.9.0
 sqlalchemy>=2.0.35
 httpx>=0.27.0
 
+# Testy
+pytest>=8.0.0
+
 # Zależności Data Science (zostaną rozszerzone/aktywowane w Etapie 5):
 # pandas
 # numpy
