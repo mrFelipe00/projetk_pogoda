@@ -2,7 +2,7 @@
 
 APP_NAME = "WeatherWise"
 APP_VERSION = "0.1.0"
-APP_STAGE = "Etap 2 - backend i baza danych"
+APP_STAGE = "Etap 3 - podstawowe funkcjonalności"
 APP_DESCRIPTION = "Aplikacja webowa do analizy pogody i planowania aktywności."
 
 DATABASE_URL = "sqlite:///./weatherwise.db"
